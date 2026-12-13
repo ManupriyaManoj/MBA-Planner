@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My MBA Study Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Literata:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5f4;--surface:#ffffff;--ink:#17252a;--muted:#5b6b70;--line:#d6dedc;--accent:#1f6f78;--accent-ink:#ffffff;--done:#3b7d4f;--warn:#a9560f;--warn-bg:#fbeedd;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a1d;--surface:#18262a;--ink:#e6eeee;--muted:#9bb0b3;--line:#2a3d42;--accent:#5fb8c2;--accent-ink:#0b1a1d;--done:#6cc283;--warn:#f0a35e;--warn-bg:#35261a}}
+:root[data-theme="dark"]{--bg:#101a1d;--surface:#18262a;--ink:#e6eeee;--muted:#9bb0b3;--line:#2a3d42;--accent:#5fb8c2;--accent-ink:#0b1a1d;--done:#6cc283;--warn:#f0a35e;--warn-bg:#35261a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1,h2{font-family:Literata,Georgia,serif;margin:0}
+h1{font-size:1.5rem;line-height:1.25}
+.sub{color:var(--muted);margin:4px 0 16px;font-size:.95rem}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--done);width:0;transition:width .3s}
+.stats{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.9rem;margin-top:6px}
+.today{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:18px;margin:20px 0}
+.today .when{color:var(--accent);font-weight:600;font-size:.95rem}
+.today h2{font-size:1.35rem;margin:6px 0 2px}
+.today p{margin:0 0 14px;color:var(--muted)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;border-radius:10px;padding:12px 16px;cursor:pointer;border:2px solid var(--accent);min-height:46px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--accent-ink);flex:1 1 150px}
+.ghost{background:transparent;color:var(--ink);border-color:var(--line);flex:1 1 150px}
+.note{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:.92rem}
+.course{margin-top:22px}
+.course h2{font-size:1.1rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.course h2 span{font-family:system-ui,sans-serif;font-size:.85rem;font-weight:500;color:var(--muted)}
+.row{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px}
+.row input{width:22px;height:22px;margin-top:2px;accent-color:var(--done);flex:none}
+.row .t{flex:1}
+.row .d{font-size:.85rem;color:var(--muted)}
+.row.done .t b{text-decoration:line-through;color:var(--muted)}
+.row.next{border-color:var(--accent)}
+.reset{margin-top:28px;background:none;border:none;color:var(--muted);text-decoration:underline;font-weight:400;min-height:0;padding:6px 0}
+.tabs{display:flex;gap:8px;margin:16px 0}.tabs button{flex:1}.tabs .off{background:transparent;color:var(--ink);border-color:var(--line)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:10px}
+details details{border-radius:10px;margin:10px 10px 0;background:var(--bg)}
+summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px;min-height:46px;align-items:center}
+summary small{font-weight:500;color:var(--muted);white-space:nowrap}
+.inner{padding:0 12px 12px}
+.sr{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-top:1px solid var(--line);font-size:.93rem}
+.sr input{width:22px;height:22px;flex:none;accent-color:var(--done);margin-top:1px}
+.sr.done span{color:var(--muted);text-decoration:line-through}
+.sr b{color:var(--muted);font-weight:600;margin-right:4px}
+.lh{margin:12px 2px 4px;font-weight:600;font-size:.9rem}
+.nt{display:flex;gap:8px;align-items:center;padding:6px 2px;font-size:.93rem}
+.nt span{flex:1}
+.nt button{min-height:36px;padding:4px 10px;border-color:var(--line);background:transparent;color:var(--muted)}
+.add{display:flex;gap:8px;margin-top:6px}
+.add input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.add button{min-height:44px;padding:8px 14px}
+
+.tabs button{padding:10px 8px}
+select,input[type=date],input[type=text]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-width:0}
+select{width:100%;margin:8px 0 0}
+.addr{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.addr input,.addr select{flex:1 1 140px;margin:0}
+.addr button{min-height:44px;padding:8px 14px}
+.x{min-height:36px;padding:2px 10px;background:transparent;color:var(--muted);border-color:var(--line);font-weight:500}
+.x.arm{color:var(--warn);border-color:var(--warn)}
+.ch{font-size:1rem;margin:18px 0 0}
+.fld{display:block;margin-top:14px;font-weight:600;font-size:.92rem}
+.fld input{display:block;width:100%;margin-top:4px}
+.empty{color:var(--muted);padding:12px 2px}
+.sr .t{flex:1}
+.sr .x{margin-left:auto}
+
+.chk{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--muted);margin-top:10px}
+.chk input{width:20px;height:20px;accent-color:var(--accent)}
+.cd{margin-top:22px}
+.u1{background:var(--surface)}
+</style></head>
+<body><main>
+<h1>My MBA study planner</h1>
+<p class="sub">One list of pending units. Clear every topic in a unit and it moves to Completed.</p>
+<select id="semsel" aria-label="Semester"></select>
+<div class="tabs"><button id="tab1">Study</button><button id="tab2">Checklist</button><button id="tab3">Setup</button></div>
+<div id="app"></div>
+</main>
+<script>
+var D={units:[{"c": "Management", "u": [{"n": 1, "t": "Management", "s": [["1.1", "Meaning, Definition and Nature; Evolution of Management Management Thoughts - Early - Modern - Postmodern"], ["1.2", "Contributions of F.W. Taylor – Henry Fayol – Hawthorne Studies- Behavioural"], ["1.3", "Management Lessons from religious scripters Management gurus - India"], ["1.4", "Vision, Effectiveness, Efficiency and Teamwork Perception and theories in perception"], ["1.5", "Belief, Values and theories in Belief, Values; Introducing the concept of Corporate Social Responsibility of Business"]]}, {"n": 2, "t": "Functions of Management", "s": [["2.1", "POSDCORB; Characteristics of Management Planning: meaning, nature, importance, levels of planning. Objectives - setting objectives"], ["2.2", "Policies – planning premises, types of plans - process of planning"], ["2.3", "J Decision Making; MBO"], ["2.4", "Principles in Planning"]]}, {"n": 3, "t": "Organising and Staffing", "s": [["3.1", "Organising, nature-purpose-principles-organisational structure and types. Departmentation - centralisation vs. decentralisation - Collective Bargaining- Promotion; principles in Staffing, Leadership & Power- theories and concepts"], ["3.2", "Span of control- delegation- principles in Organising Concepts and Theories Trait,; Transactional and Transformational Leaderships."], ["3.3", "Staffing: - Meaning, Nature - HR Planning – Recruitment – Selection."], ["3.4", "Training and Development - Performance Management- Potential Management"], ["3.5", "Placement, Induction and Orientation."]]}, {"n": 4, "t": "Directing", "s": [["4.1", "Motivation – motivation theories – motivational techniques – job satisfaction – job enrichment -Grapevine."], ["4.2", "Leadership – definition, styles of leadership and theories of leadership."], ["4.3", "Communication – process of communication – barriers in communication – effective communication Group Norms; Cohesiveness; Group Effectiveness."], ["4.4", "Grapevine; Principles in Directing."]]}, {"n": 5, "t": "Control", "s": [["5.1", "System and process of Controlling - Requirements for effective control. The Budget as Control Technique - Information Technology in Controlling."], ["5.2", "Control Techniques- Control and planning- Types of Control Change Management; Work Stress; Sources and Consequences, Organisational Role Stress."], ["5.3", "Reporting - Co-ordination"], ["5.4", "Principles in Control and Co-ordination. Creating and Sustaining Organisational Culture, Emotional Intelligence & EQ. Work Stress, Organisational Climate"]]}]}, {"c": "Economics", "u": [{"n": 1, "t": "General Foundations of Managerial Economics", "s": [["1.1", "Managerial economics – Meaning, Nature, Scope."], ["1.2", "Fundamental concepts of managerial economics"], ["1.3", "Micro and macro environments – Relevance of Microeconomics"], ["1.4", "Application of economic theories and basic techniques of managerial decision-making."], ["1.5", "Structure and Sectors of Indian economy."], ["1.6", "Nature of firm - Forms of Organisation"]]}, {"n": 2, "t": "Demand analysis and estimation", "s": [["2.1", "Utility analysis and the demand curve"], ["2.2", "Indifference curve – Concept - Analysis"], ["2.3", "Substitution effect – Income effect – Price effect"], ["2.4", "Equilibrium of Demand and Supply"], ["2.5", "Demand – Meaning – Determinants -Types"], ["2.6", "Elasticity measures – Law of demand – Elasticity of demand."], ["2.7", "Demand forecasting – Essentials - Methods"]]}, {"n": 3, "t": "Production and Cost Analysis", "s": [["3.1", "Production function - Laws of production"], ["3.2", "Economies and diseconomies of scale - laws of returns."], ["3.3", "Break-Even Analysis – uses"], ["3.4", "Various concepts of costs - Cost output relationship"], ["3.5", "Application of marginal costing in business decisions - Cost control and cost reduction"]]}, {"n": 4, "t": "Pricing Concepts", "s": [["4.1", "Price – Meaning - Determination"], ["4.2", "Price determination under different market structures – Perfect competition – Monopoly- Monopolistic competition- Oligopoly."], ["4.3", "Pricing policies - Practices - Price cartels – Price leadership."], ["4.4", "Profit concepts & analysis."]]}, {"n": 5, "t": "National Income Analysis", "s": [["5.1", "National Income Concepts – Determination - Accounting."], ["5.2", "Macro-Economic Problems – Unemployment – Inflation – Stagflation - Business Cycle."], ["5.3", "Factors influencing International Trade"], ["5.4", "Balance of Payments"], ["5.5", "Instruments of Macroeconomic Policy – Fiscal policy - Monetary policy – Exchange rate policy – International trade policy – Prices and income policy – Employment policy."], ["5.6", "Globalisation and emerging India"], ["5.7", "Global recession and Indian Economy"]]}]}, {"c": "Communication", "u": [{"n": 1, "t": "Foundations of business communication", "s": [["1.1", "Importance of Communication in business -Types of Business Communication-Methods and media of Communication"], ["1.2", "Principles of Business Communication, Process of Business Communication"], ["1.3", "Barriers to poor Organisational Communication- Strategies for improving Business Communication effectiveness."]]}, {"n": 2, "t": "Organisational and interpersonal communication", "s": [["2.1", "Types of Organisational Communication"], ["2.2", "Communication for interpersonal influences"], ["2.3", "Effective Leadership Communication"], ["2.4", "Cross Culture Communication"]]}, {"n": 3, "t": "Oral and non-verbal communication", "s": [["3.1", "Verbal and non-verbal Communication in business"], ["3.2", "Public Speaking Skills"], ["3.3", "Business presentations –Role of audio visual aids and computers in oral presentations"], ["3.4", "Interviewing- Art of negotiation & Listening skills"], ["3.5", "Mannerisms"], ["3.6", "Body Language, postures and gestures, handshakes, gaze, smiles, hand movements,voice modulation, Eye contact, use of expression"]]}, {"n": 4, "t": "Written communication", "s": [["4.1", "Written communication- Writing Process"], ["4.2", "Writing Business Letters – Formats and Styles of business letters"], ["4.3", "Types of business letters -Request, Enquiry, Placing Order, Instruction, Action, Complaint, Adjustment, Sales, Reference, Good News &Bad News, Acknowledgement."], ["4.4", "Memoranda- Directives and instructions- Notices -Reports"], ["4.5", "Conducting meetings-Procedure, Agenda - Proposals -Minutes - Professional papers - Agreement documents -Press releases"], ["4.6", "Preparation of resumes"]]}, {"n": 5, "t": "Group discussion, speech and time management", "s": [["5.1", "Group discussion"], ["5.2", "Drafting speech"], ["5.3", "Time Management"]]}]}, {"c": "Accounting", "u": [{"n": 1, "t": "Basics: journal to trial balance", "s": [["1.1", "Branches of accounting – Financial Accounting – Importance and Functions –Book Keeping – Systems of Book Keeping- Double Entry Book Keeping- Generally Accepted Accounting Principles (GAAP) - Accounting concepts and conventions- International Accounting Standards – IFRS"], ["1.2", "Journal – Ledger– Cash Book – Bank Reconciliation Statement- Trial Balance"]]}, {"n": 2, "t": "Final accounts and financial statements", "s": [["2.1", "Capital and Revenue – Final Accounts-Trading and Profit and Loss Account- Balance Sheet-Understanding Corporate Financial Statements and Reports"]]}, {"n": 3, "t": "Financial statement analysis", "s": [["3.1", "Comparative financial statements-Common-size financial statements- Trend Analysis-Ratio Analysis – Funds Flow Analysis – Cash Flow Analysis."]]}, {"n": 4, "t": "Cost and profit analysis", "s": [["4.1", "Cost Sheet Preparation – Absorption Vs Marginal Costing –Cost –Volume – Profit Analysis – Cost Behaviour – Breakeven Analysis – Contribution Approach –Profit Planning-Cost Concepts for Decision making"]]}, {"n": 5, "t": "Budgeting and control", "s": [["5.1", "Types of Budgets –Flexible Budget – Master Budget – Management Control and Budgeting – Performance Budgeting and Zero-Based Budgeting-Cost Control-Standard Costs -Cost Variances Analysis - Revenue and Profit Variance Analysis."]]}]}, {"c": "Quantitative Methods", "u": [{"n": 1, "t": "Mathematical Operations for Business", "s": [["1.1", "Basic set operations: Venn diagrams, interpretation, Applications of set theory in business; Matrices –Basic operations, Solving System of Linear Equations with Matrix Methods"], ["1.2", "Numbers: Integers and fractions, squares, cubes, square roots and cube roots by prime factorisation, negative numbers; Examples of very large and very small numbers such as million/billion/trillion, positive, negative, zero and fractional indices, laws of indices."], ["1.3", "Ratio, rate and proportion: Applications of Ratio and Proportions"], ["1.4", "Fractions & Percentages : Expressing one quantity as a percentage of another, comparing two quantities, by percentage, percentages greater than 100%, increasing/decreasing a quantity by a given percentage, reverse percentages, problems involving percentages, Applications in Business"], ["1.5", "Profit & Loss Simple Interest & Compound Interest in Finance"]]}, {"n": 2, "t": "Basic Statistics and its Applications in Business", "s": [["2.1", "Frequency Tables"], ["2.2", "Data Presentation using Charts& Graphs"], ["2.3", "Measures of Central Tendencies: Mean, Median, Mode"], ["2.4", "Combined and Weighted Averages, Percentile"], ["2.5", "Measures of Dispersion: Range, Quartile Deviation, Mean Deviation, Standard Deviation, Coefficients of Variation"]]}, {"n": 3, "t": "Correlation and Regression Analysis", "s": [["3.1", "Introduction, Different Types of Correlation"], ["3.2", "Karl Pearson’s coefficient of correlation"], ["3.3", "Spearman’s rank correlation coefficient, Coefficient of Determination"], ["3.4", "Prediction using Regression Equations and related problems"], ["3.5", "Concept and Applications of Multiple Regressions."]]}, {"n": 4, "t": "Probability Distribution & Time Series Analysis", "s": [["4.1", "Concept of Probability theory, Simple Business Problems"], ["4.2", "Simple Business Problems using Normal Distribution"], ["4.3", "Time Series Analysis – Definition, Applications, Components of Times Series"], ["4.4", "Trend Analysis- Graphic, Semi Average Methods Smoothing techniques – Moving average, Exponential smoothing"], ["4.5", "Application of Time series in Business forecasting."]]}, {"n": 5, "t": "Spread sheet Applications", "s": [["5.1", "Features of MS Excel – managing data – all basic excel operations"], ["5.2", "Conditional if function – sorting - filters"], ["5.3", "Functions in Excel: Financial functions – NPV, IRR, PMT, IPMT – Statistical functions: MEAN,MEDIAN, AVERAGE, AVEDEV, CORREL, STDEV and RANK. Database functions – DMAX, DMIN,DSUM, DAVERAGE,DCOUNT- Date & Time"], ["5.4", "Functions-Lookup & Reference Functions-Text Functions-Engineering Functions; Goal seek – pivot table and scenario management for decision making"], ["5.5", "Charts & Graphics in Excel- Printing and page formatting of excel sheets, Managing multiple sheets, Using Macros."]]}]}, {"c": "Environmental Management", "u": [{"n": 1, "t": "Introduction", "s": [["1.1", "Introduction to Environment Environment: Components of environment : Lithosphere, hydrosphere, Atmosphere, Biosphere, Ecology,"], ["1.2", "Ecosystem: components- Biotic and abiotic components, Food chain"], ["1.3", "Biodiversity: Definition, principles, Biodiversity in India."]]}, {"n": 2, "t": "Natural resources and energy management", "s": [["2.1", "Natural resources and energy management: Depletion of natural resources, Fossil fuels"], ["2.2", "Energy sources: Conventional sources, Renewable sources"], ["2.3", "Energy Management: Definition, Energy management techniques"], ["2.4", "Energy Audit, global warming, climate change, carbon credit."]]}, {"n": 3, "t": "Environmental degradation", "s": [["3.1", "Impact of industrial and business activities on the environment"], ["3.2", "Environmental degradation, Industrial pollution – Types and impacts, environmental, economic, and social impacts"], ["3.3", "Managing industrial pollution, Waste management"], ["3.4", "Eco-friendly farming and sustainable agriculture"], ["3.5", "International Environmental issues"]]}, {"n": 4, "t": "Sustainable Development", "s": [["4.1", "Sustainable Development: Definition, elements, indicators, principles"], ["4.2", "Guidelines for sustainable development"], ["4.3", "Corporate Social Responsibility and Environmental Management : Environmental aspect of CSR"], ["4.4", "CSR through triple bottom line and Sustainable Business"], ["4.5", "Concern for environment: Eco-friendly manufacturing, packaging, Green marketing, Green funding, Green taxes"], ["4.6", "Environment friendly products"]]}, {"n": 5, "t": "Initiatives for Environment Management", "s": [["5.1", "Environment impact assessment: Environment impact studies and"], ["5.2", "Environment management system, ISO 14000"], ["5.3", "Environmental legislations"], ["5.4", "Institutional support for establishing and maintaining environment friendly business."], ["5.5", "International initiatives for environment management"]]}]}, {"c": "Business Law", "u": [{"n": 1, "t": "Introduction and Indian Contract Act 1872", "s": [["1.1", "Introduction of legal System; Sources of Law"], ["1.2", "Classification of law"], ["1.3", "Ethics, justice and the Law Interrelationships between the legal system and the social system Ethics and Social Responsibility of Business"], ["1.4", "The Indian Contract Act 1872; Nature and Classification of contracts"], ["1.5", "Essential elements of a valid contract"], ["1.6", "Provisions Relating to Performance and Discharge of Contracts"], ["1.7", "Breach of Contract and its remedies"], ["1.8", "Special contracts - Indemnity and Guarantee, Contract of Agency"]]}, {"n": 2, "t": "Negotiable Instruments, Sale of Goods, Partnership and LLP", "s": [["2.1", "Negotiate instruments Act 1881; Cheques, Bills of exchange, Promissory Notes Characteristics"], ["2.2", "Dishonor and Discharge of negotiable instruments"], ["2.3", "Sale of goods Act 1930; Conditions, Provisions relating to Conditions and Warranties"], ["2.4", "Indian Partnership Act, 1932; Important features - Formation of partnership firms, Types of partnership firms"], ["2.5", "Kinds of partners - Rights and duties of partners, Dissolution of partnership"], ["2.6", "Limited Liability Partnership Act, 2008- meaning of LLP, features, Incorporation by registration, Insolvency and winding up"]]}, {"n": 3, "t": "Companies Act", "s": [["3.1", "Companies Act 2013; Company – meaning, features and types of companies Incorporation of a company - Memorandum, Articles of Association– MOA, AOA"], ["3.2", "Prospectus, Share Capital, Management of companies - Directors, Appointment of directors including woman Director, Meetings"], ["3.3", "Winding up of Companies"], ["3.4", "Corporate Social Responsibility (CSR) as per Companies Act"]]}, {"n": 4, "t": "Consumer Protection, IT and Competition Acts", "s": [["4.1", "The Consumer Protection Act, 2019, Introduction, Consumer Protection Authority Dispute Redressal Forums"], ["4.2", "Information Technology act, 2000 - Introduction, Digital Signature, cybercrimes and remedies. Electronic records, Controlling and certifying authority, cyber regulation appellate tribunals"], ["4.3", "Competition Act 2002 – definition, salient features and provisions; Competition Commission of India"]]}, {"n": 5, "t": "Legal environment of international business", "s": [["5.1", "Intellectual Property rights – Patents, trademarks, copyright and industrial designs"], ["5.2", "International Law & Transactions"], ["5.3", "Managing transactions in the 21st century - Sales, Licensing, and E- Commerce"]]}]}, {"c": "Governance and Ethics", "u": [{"n": 1, "t": "Corporate governance an overview", "s": [["1.1", "Corporate governance – Meaning - definition"], ["1.2", "History of Corporate Governance"], ["1.3", "Characteristics of Good Governance"], ["1.4", "Essentials of a sound corporate governance system."], ["1.5", "4 Ps of Corporate Governance."], ["1.6", "Consequences of failure of Corporate Governance System"]]}, {"n": 2, "t": "Theoretical base of corporate governance", "s": [["2.1", "Models of Corporate Governance – Anglo Saxon – German - Japanese – Control – Indian Model."], ["2.2", "Principles of corporate governance."], ["2.3", "Theories of Corporate Governance – Agency Theory -Stewardship Theory – Resource Dependency Theory – Stakeholder Theory – Transaction Cost Theory – Political Theory."], ["2.4", "Effective leadership for good Governance – Qualities of effective leadership and its impact on Good governance."], ["2.5", "Stake Holders of Corporate Governance – Obligations."]]}, {"n": 3, "t": "Regulatory frame work of Corporate Governance", "s": [["3.1", "Legal aspects of CG - SEBI Act – Companies Act – Clause 49 of Listing Agreement."], ["3.2", "Standardisation of CG."], ["3.3", "Corporate Governance Committees."], ["3.4", "OECD principles"]]}, {"n": 4, "t": "Corporate governance practices in Global scenario", "s": [["4.1", "Development of CG in various countries."], ["4.2", "Pioneers in CG practices."], ["4.3", "Emergence of CG issues in India – Implementation of Birla Committee recommendations."], ["4.4", "Land mark cases in corporate frauds in recent years – Enron – World com – AIG Insurance – Baring Bank – Lehman Brother- Sathyam - Tata – Sahara – Harshad Mehta – Mundra."]]}, {"n": 5, "t": "Ethics", "s": [["5.1", "Ethics – Meaning - Objective."], ["5.2", "Business ethics – Characteristics – Need – Evolution – Arguments against Business Ethics."], ["5.3", "Views of Business Ethics – Unitarian – Separatist view- Integration view."], ["5.4", "Relationship between ethics & corporate governance."], ["5.5", "Value-oriented Holistic Management – Needs."], ["5.6", "Quality of work life in Indian philosophy – Concept of ethics in work- life according to Bhagavat Gita."], ["5.7", "Ethics for transnational business in view of globalization."], ["5.8", "Ethical Issues in Business Organisation"]]}]}]};
+var KEY="mba-tracker-v2",S=null,UI={tab:1,open:{},arm:null};
+var W={"Management":[4],"Communication":[4,1],"Environmental Management":[4,2],"Business Law":[4],"Governance and Ethics":[3]};
+function uid(){return "i"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x;}
+function parse(s){var a=(s||"2026-11-18").split("-");return new Date(+a[0],+a[1]-1,+a[2]);}
+function add(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
+function fmt(d){return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});}
+function today(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function init(){
+  var cs=D.units.map(function(c){return {id:uid(),name:c.c,units:c.u.map(function(u){return {id:uid(),n:u.n,t:u.t,w:(W[c.c]&&W[c.c].indexOf(u.n)>-1)?1:0,topics:u.s.map(function(s){return {id:uid(),x:s[0]+" "+s[1],d:0};})};})};});
+  return {v:3,active:"s1",missed:[],sems:[{id:"s1",name:"Semester 1",start:"2026-11-18",exam:"2026-12-24",courses:cs}]};
+}
+function complete(u){return !!u.f||(u.topics.length>0&&u.topics.every(function(x){return x.d;}));}
+function norm(){S.sems.forEach(function(m){m.courses.forEach(function(c){c.units.forEach(function(u){
+  if(u.topics.length&&u.topics.some(function(x){return !x.d;}))u.f=0;
+  if(complete(u)){if(!u.cd)u.cd=iso(today());}else delete u.cd;});});});}
+function upgrade(){
+  if(S.v===3)return;
+  S.sems.forEach(function(m){
+    m.courses.forEach(function(c){c.units.forEach(function(u){if(u.w===undefined)u.w=(W[c.name]&&W[c.name].indexOf(u.n)>-1)?1:0;});});
+    (m.tasks||[]).forEach(function(t){if(!t.d)return;
+      var re=/Unit (\d)/g,r;
+      m.courses.forEach(function(c){if(c.name!==t.c)return;
+        while((r=re.exec(t.x))){c.units.forEach(function(u){if(u.n===+r[1]){u.topics.forEach(function(x){x.d=1;});u.cd=t.d;}});}});});
+    delete m.tasks;});
+  S.v=3;
+}
+try{var raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw);}catch(e){}
+if(!S||!S.sems||!S.sems.length){S=init();
+  try{var o1=localStorage.getItem("mba-tracker-v1");if(o1){var p=JSON.parse(o1);if(p.missed)S.missed=p.missed;}}catch(e){}}
+upgrade();norm();save();
+function sem(){for(var i=0;i<S.sems.length;i++)if(S.sems[i].id===S.active)return S.sems[i];S.active=S.sems[0].id;return S.sems[0];}
+function pend(m){var o=[];m.courses.forEach(function(c){c.units.slice().sort(function(a,b){return b.n-a.n;}).forEach(function(u){if(!complete(u))o.push({c:c,u:u});});});return o;}
+function done(m){var o=[];m.courses.forEach(function(c){c.units.slice().sort(function(a,b){return b.n-a.n;}).forEach(function(u){if(complete(u))o.push({c:c,u:u});});});return o;}
+function plan(m,P){
+  var td=today(),cur=null,dt={},i,st=parse(m.start),usedToday=false;
+  m.courses.forEach(function(c){c.units.forEach(function(u){if(u.cd===iso(td))usedToday=true;});});
+  var base=usedToday?add(td,1):td;if(base<st)base=st;
+  for(i=0;i<P.length;i++){
+    if(i>0&&P[i].u.w){dt[P[i].u.id]=cur;continue;}
+    cur=(cur===null)?base:add(cur,1);
+    while(S.missed.indexOf(iso(cur))>-1)cur=add(cur,1);
+    dt[P[i].u.id]=cur;
+  }
+  return dt;
+}
+function arm(k,txt){return '<button class="x'+(UI.arm===k?' arm':'')+'" data-act="del" data-k="'+k+'">'+(UI.arm===k?'Tap again':txt)+'</button>';}
+function cnt(u){var n=0;u.topics.forEach(function(x){if(x.d)n++;});return n+"/"+u.topics.length;}
+function uCard(c,u,right,hl){
+  var h='<details class="u1" data-o="'+u.id+'"'+(UI.open[u.id]?' open':'')+(hl?' style="border-color:var(--accent)"':'')+'><summary><span>Unit '+u.n+(u.t?': '+esc(u.t):'')+'</span><small>'+right+'</small></summary><div class="inner">';
+  u.topics.forEach(function(x){h+='<div class="sr'+(x.d?' done':'')+'"><input type="checkbox" data-tp="'+x.id+'"'+(x.d?' checked':'')+' aria-label="Learned"><span class="t">'+esc(x.x)+'</span>'+arm('p'+x.id,'Remove')+'</div>';});
+  if(!u.topics.length)h+='<p class="empty">No topics yet. Add one below.</p>';
+  h+='<div class="addr"><input type="text" id="in-t-'+u.id+'" placeholder="Add a topic" data-enter="addtopic|'+u.id+'|0"><button class="ghost" data-act="addtopic" data-id="'+u.id+'" data-d="0">To learn</button><button class="primary" data-act="addtopic" data-id="'+u.id+'" data-d="1">Learned</button></div>';
+  h+='<label class="chk"><input type="checkbox" data-w="'+u.id+'"'+(u.w?' checked':'')+'>Study on the same day as the unit before it</label>';
+  h+='<div style="margin-top:10px">'+arm('u'+u.id,'Delete unit')+'</div></div></details>';
+  return h;
+}
+function vStudy(m){
+  var P=pend(m),dt=plan(m,P),td=today(),h="",tot=0,dn=0,i;
+  m.courses.forEach(function(c){c.units.forEach(function(u){u.topics.forEach(function(x){tot++;if(x.d)dn++;});});});
+  h+='<div class="bar" aria-hidden="true"><i style="width:'+(tot?dn/tot*100:0)+'%"></i></div>';
+  h+='<div class="stats"><span>'+dn+' of '+tot+' topics learned</span><span>';
+  var last=P.length?dt[P[P.length-1].u.id]:null,late=false;
+  if(last){late=last>parse(m.exam);h+='Finish: '+fmt(last)+(late?'':' ('+Math.round((parse(m.exam)-last)/864e5)+' days before exam)');}
+  h+='</span></div><section class="today" aria-live="polite">';
+  var group=[];
+  if(P.length){group.push(P[0]);for(i=1;i<P.length&&P[i].u.w;i++)group.push(P[i]);}
+  if(!m.courses.length){h+='<div class="when">Nothing here yet</div><h2>Add your first course</h2><p>Use the boxes at the bottom of this page.</p>';}
+  else if(!P.length){h+='<div class="when">All units cleared</div><h2>Now revise</h2><p>Use the days left for practice questions and weak spots.</p>';}
+  else{
+    var d0=dt[P[0].u.id],isT=iso(d0)===iso(td),miss=S.missed.indexOf(iso(td))>-1;
+    h+='<div class="when">'+(isT?"Today, "+fmt(td):(td<parse(m.start)?"Starts "+fmt(d0):"Next study day, "+fmt(d0)))+'</div>';
+    h+='<h2>'+group.map(function(g){return 'Unit '+g.u.n+(g.u.t?' '+esc(g.u.t):'');}).join(' + ')+'</h2><p>'+esc(P[0].c.name)+'</p>';
+    h+='<div class="btns"><button class="primary" data-act="done">Mark done</button>';
+    if(miss)h+='<button class="ghost" data-act="unmiss">Undo missed day</button>';
+    else if(td>=parse(m.start))h+='<button class="ghost" data-act="miss">I missed today</button>';
+    h+='</div>';
+    if(miss)h+='<div class="note">Today is marked missed. Everything moved forward by one day.</div>';
+    if(late)h+='<div class="note">At this pace you finish after your exam date. Free up days or trim revision.</div>';
+  }
+  h+='</section>';
+  if(P.length)h+='<h2 class="ch">Pending units ('+P.length+')</h2>';
+  var cur=null,gids=group.map(function(g){return g.u.id;});
+  P.forEach(function(p){
+    if(p.c.id!==cur){cur=p.c.id;h+='<h2 class="ch" style="font-size:.95rem;color:var(--muted)">'+esc(p.c.name)+'</h2>';}
+    h+=uCard(p.c,p.u,fmt(dt[p.u.id])+' · '+cnt(p.u),gids.indexOf(p.u.id)>-1);
+  });
+  var C=done(m);
+  if(C.length){
+    h+='<details class="cd" data-o="completed"'+(UI.open.completed?' open':'')+'><summary>Completed units<small>'+C.length+'</small></summary><div class="inner">';
+    C.forEach(function(p){h+='<div class="d" style="margin-top:10px">'+esc(p.c.name)+'</div>'+uCard(p.c,p.u,p.u.cd?'Done '+fmt(parse(p.u.cd)):'Done',false);});
+    h+='</div></details>';
+  }
+  h+='<div class="lh" style="margin-top:22px;font-weight:600">Add a unit</div><div class="addr">';
+  if(m.courses.length)h+='<select id="in-uc">'+m.courses.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>';}).join("")+'</select><input type="text" id="in-u" placeholder="Unit title" data-enter="addunit"><button class="primary" data-act="addunit">Add unit</button>';
+  else h+='<span class="empty">Add a course first.</span>';
+  h+='</div><div class="lh" style="margin-top:18px;font-weight:600">Add a course</div><div class="addr"><input type="text" id="in-course" placeholder="Course name" data-enter="addcourse"><button class="primary" data-act="addcourse">Add course</button></div>';
+  if(m.courses.length){h+='<div class="lh" style="margin-top:18px;font-weight:600">Remove a course</div><div class="addr">';
+    m.courses.forEach(function(c){h+=arm('c'+c.id,'Delete '+esc(c.name));});h+='</div>';}
+  return h;
+}
+function vCheck(m){
+  var h="",tu=0,du=0;
+  m.courses.forEach(function(c){c.units.forEach(function(u){tu++;if(complete(u))du++;});});
+  h+='<div class="bar" aria-hidden="true"><i style="width:'+(tu?du/tu*100:0)+'%"></i></div><div class="stats"><span>'+du+' of '+tu+' units cleared</span></div>';
+  if(!m.courses.length)h+='<p class="empty">No subjects yet. Add a course in the Study tab.</p>';
+  m.courses.forEach(function(c){
+    var us=c.units.slice().sort(function(a,b){return b.n-a.n;}),dn=0;
+    us.forEach(function(u){if(complete(u))dn++;});
+    h+='<details data-o="k'+c.id+'"'+(UI.open["k"+c.id]===false?'':' open')+'><summary><span>'+(us.length&&dn===us.length?'\u2713 ':'')+esc(c.name)+'</span><small>'+dn+'/'+us.length+' units</small></summary><div class="inner">';
+    if(!us.length)h+='<p class="empty">No units yet.</p>';
+    us.forEach(function(u){var ok=complete(u);
+      h+='<label class="sr'+(ok?' done':'')+'"><input type="checkbox" data-cu="'+u.id+'"'+(ok?' checked':'')+'><span class="t">Unit '+u.n+(u.t?': '+esc(u.t):'')+'<br><span class="d">'+cnt(u)+' topics learned</span></span></label>';});
+    h+='</div></details>';
+  });
+  return h;
+}
+function vSetup(m){
+  var h='<label class="fld">Semester name<input type="text" id="in-semname" value="'+esc(m.name)+'"></label>';
+  h+='<label class="fld">Study start date<input type="date" id="in-start" value="'+esc(m.start)+'"></label>';
+  h+='<label class="fld">Exam date (first day)<input type="date" id="in-exam" value="'+esc(m.exam)+'"></label>';
+  h+='<div class="lh" style="margin-top:24px;font-weight:600">Add a semester</div><div class="addr"><input type="text" id="in-sem" placeholder="e.g. Semester 2" data-enter="addsem"><button class="primary" data-act="addsem">Add semester</button></div>';
+  if(S.sems.length>1)h+='<div style="margin-top:16px">'+arm('s'+m.id,'Delete this semester')+'</div>';
+  h+='<div class="lh" style="margin-top:24px;font-weight:600">Backup and restore</div><p class="d">Your progress is saved in this browser. Copy or download the backup to keep it safe or move it to another device, then paste it here and tap Restore.</p>'+(UI.msg?'<div class="note">'+esc(UI.msg)+'</div>':'')+'<textarea id="bk" rows="5" aria-label="Backup" style="width:100%;font:12px/1.4 monospace;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)">'+esc(JSON.stringify(S))+'</textarea><div class="addr"><button class="ghost" data-act="bkcopy">Copy</button><button class="ghost" data-act="bkdl">Download</button><button class="primary" data-act="bkrestore">Restore</button></div>';
+  h+='<div style="margin-top:16px">'+arm('reset','Reset everything')+'</div>';
+  return h;
+}
+function render(){
+  var m=sem(),sel=document.getElementById("semsel");
+  sel.innerHTML=S.sems.map(function(s){return '<option value="'+s.id+'"'+(s.id===m.id?' selected':'')+'>'+esc(s.name)+'</option>';}).join("");
+  for(var i=1;i<=3;i++)document.getElementById("tab"+i).className=UI.tab===i?"primary":"off";
+  document.getElementById("app").innerHTML=UI.tab===1?vStudy(m):UI.tab===2?vCheck(m):vSetup(m);
+}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():"";}
+function findU(id){var m=sem();for(var c=0;c<m.courses.length;c++)for(var u=0;u<m.courses[c].units.length;u++)if(m.courses[c].units[u].id===id)return {c:m.courses[c],u:m.courses[c].units[u]};return null;}
+function act(a,id,d,k){
+  var m=sem(),t,i;
+  if(a!=="del")UI.arm=null;
+  if(a!=="bkrestore")UI.msg="";
+  if(a==="done"){var P=pend(m);if(P.length){var g=[P[0]];for(i=1;i<P.length&&P[i].u.w;i++)g.push(P[i]);g.forEach(function(p){p.u.topics.forEach(function(x){x.d=1;});p.u.f=1;});}}
+  else if(a==="miss"){if(S.missed.indexOf(iso(today()))<0)S.missed.push(iso(today()));}
+  else if(a==="unmiss"){S.missed=S.missed.filter(function(x){return x!==iso(today());});}
+  else if(a==="addcourse"){t=val("in-course");if(!t)return;m.courses.push({id:uid(),name:t,units:[]});}
+  else if(a==="addunit"){t=val("in-u");var cid=val("in-uc"),C=null;m.courses.forEach(function(c){if(c.id===cid)C=c;});if(!C||!t)return;var n=0;C.units.forEach(function(u){if(u.n>n)n=u.n;});C.units.push({id:uid(),n:n+1,t:t,w:0,topics:[]});}
+  else if(a==="addtopic"){t=val("in-t-"+id);var F=findU(id);if(!t||!F)return;F.u.topics.push({id:uid(),x:t,d:+d});UI.open[id]=true;}
+  else if(a==="addsem"){t=val("in-sem");if(!t)return;var ns={id:uid(),name:t,start:iso(today()),exam:iso(add(today(),40)),courses:[]};S.sems.push(ns);S.active=ns.id;UI.tab=1;}
+  else if(a==="bkcopy"){var tb=document.getElementById("bk");if(tb){tb.select();try{document.execCommand("copy");}catch(e){}try{navigator.clipboard.writeText(tb.value);}catch(e){}}return;}
+  else if(a==="bkdl"){try{var bl=new Blob([JSON.stringify(S)],{type:"application/json"}),ln=document.createElement("a");ln.href=URL.createObjectURL(bl);ln.download="mba-planner-backup-"+iso(today())+".json";document.body.appendChild(ln);ln.click();ln.remove();}catch(e){}return;}
+  else if(a==="bkrestore"){try{var ob=JSON.parse(val("bk"));if(!ob||!ob.sems||!ob.sems.length)throw 0;S=ob;S.v=3;UI.msg="Backup restored.";}catch(e){UI.msg="That backup could not be read.";render();return;}}
+  else if(a==="del"){
+    if(UI.arm!==k){UI.arm=k;render();return;}
+    UI.arm=null;var kind=k.charAt(0),rid=k.slice(1);
+    if(k==="reset"){try{localStorage.removeItem(KEY);}catch(e){}S=init();UI={tab:1,open:{},arm:null};}
+    else if(kind==="p"){m.courses.forEach(function(c){c.units.forEach(function(u){u.topics=u.topics.filter(function(x){return x.id!==rid;});});});}
+    else if(kind==="u"){m.courses.forEach(function(c){c.units=c.units.filter(function(u){return u.id!==rid;});});}
+    else if(kind==="c")m.courses=m.courses.filter(function(c){return c.id!==rid;});
+    else if(kind==="s"){S.sems=S.sems.filter(function(s){return s.id!==rid;});S.active=S.sems[0].id;}
+  }
+  norm();save();render();
+}
+var app=document.getElementById("app");
+app.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(b)act(b.dataset.act,b.dataset.id,b.dataset.d,b.dataset.k);});
+app.addEventListener("change",function(e){
+  var el=e.target,m=sem();
+  if(el.dataset.tp){m.courses.forEach(function(c){c.units.forEach(function(u){u.topics.forEach(function(x){if(x.id===el.dataset.tp)x.d=el.checked?1:0;});});});}
+  else if(el.dataset.cu){var F2=findU(el.dataset.cu);if(F2){var on=el.checked;F2.u.topics.forEach(function(x){x.d=on?1:0;});F2.u.f=on?1:0;}}
+  else if(el.dataset.w){var F=findU(el.dataset.w);if(F)F.u.w=el.checked?1:0;}
+  else if(el.id==="in-semname"){if(el.value.trim())m.name=el.value.trim();}
+  else if(el.id==="in-start"){if(el.value)m.start=el.value;}
+  else if(el.id==="in-exam"){if(el.value)m.exam=el.value;}
+  else return;
+  norm();save();render();
+});
+app.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"||!e.target.dataset||!e.target.dataset.enter)return;
+  e.preventDefault();var p=e.target.dataset.enter.split("|");act(p[0],p[1],p[2]);
+});
+app.addEventListener("toggle",function(e){var o=e.target.getAttribute&&e.target.getAttribute("data-o");if(o)UI.open[o]=e.target.open;},true);
+document.getElementById("semsel").addEventListener("change",function(){S.active=this.value;UI.arm=null;save();render();});
+for(var q=1;q<=3;q++){(function(n){document.getElementById("tab"+n).onclick=function(){UI.tab=n;UI.arm=null;render();};})(q);}
+render();
+</script></body></html>
