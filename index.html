@@ -74,12 +74,13 @@ select{width:100%;margin:8px 0 0}
 .chk input{width:20px;height:20px;accent-color:var(--accent)}
 .cd{margin-top:22px}
 .u1{background:var(--surface)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}.tile b{display:block;font-family:Literata,Georgia,serif;font-size:1.4rem}.tile span{color:var(--muted);font-size:.85rem}.tabs{flex-wrap:wrap}
 </style></head>
 <body><main>
 <h1>My MBA study planner</h1>
 <p class="sub">One list of pending units. Clear every topic in a unit and it moves to Completed.</p>
 <select id="semsel" aria-label="Semester"></select>
-<div class="tabs"><button id="tab1">Study</button><button id="tab2">Checklist</button><button id="tab3">Setup</button></div>
+<div class="tabs"><button id="tab4">Dashboard</button><button id="tab1">Study</button><button id="tab2">Checklist</button><button id="tab3">Setup</button></div>
 <div id="app"></div>
 </main>
 <script>
@@ -187,6 +188,21 @@ function vStudy(m){
     m.courses.forEach(function(c){h+=arm('c'+c.id,'Delete '+esc(c.name));});h+='</div>';}
   return h;
 }
+function vDash(m){
+  var tc=m.courses.length,tu=0,du=0,tt=0,dt=0,h="",td=today(),ex=(m.exams||[]).slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  m.courses.forEach(function(c){c.units.forEach(function(u){tu++;if(complete(u))du++;u.topics.forEach(function(x){tt++;if(x.d)dt++;});});});
+  function cp(c){var a=0,b=0;c.units.forEach(function(u){u.topics.forEach(function(x){b++;if(x.d)a++;});});return b?Math.round(a/b*100):0;}
+  var up=ex.filter(function(e){return parse(e.date)>=td;});
+  h+='<div class="tiles">'+[[tc,'Subjects'],[du+'/'+tu,'Units cleared'],[dt+'/'+tt,'Topics learned'],[(tt?Math.round(dt/tt*100):0)+'%','Overall progress'],[tt-dt,'Topics pending'],[up.length,'Upcoming exams']].map(function(a){return '<div class="tile"><b>'+a[0]+'</b><span>'+a[1]+'</span></div>';}).join("")+'</div>';
+  h+='<h2 class="ch">Subject progress</h2>';
+  m.courses.forEach(function(c){var p=cp(c);h+='<div class="stats" style="margin:12px 0 4px"><span>'+esc(c.name)+'</span><span>'+p+'%</span></div><div class="bar"><i style="width:'+p+'%"></i></div>';});
+  h+='<h2 class="ch">Exams</h2>';
+  if(!ex.length)h+='<p class="empty">No exams added yet.</p>';
+  ex.forEach(function(e){var C=null;m.courses.forEach(function(c){if(c.id===e.cid)C=c;});var days=Math.round((parse(e.date)-td)/864e5);
+    h+='<div class="row"><span class="t"><b>'+esc(e.name)+'</b><br><span class="d">'+fmt(parse(e.date))+' \u00b7 '+(days>0?days+' days left':days===0?'Today':'Passed')+(C?' \u00b7 syllabus '+cp(C)+'%':'')+'</span><select data-ex="'+e.id+'" aria-label="Preparation status">'+['Not Started','In Progress','Ready'].map(function(s){return '<option'+(e.prep===s?' selected':'')+'>'+s+'</option>';}).join("")+'</select></span>'+arm('x'+e.id,'Delete')+'</div>';});
+  if(m.courses.length)h+='<div class="addr"><select id="in-xc" aria-label="Subject">'+m.courses.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>';}).join("")+'</select><input type="text" id="in-xn" placeholder="Exam name (optional)"><input type="date" id="in-xd" aria-label="Exam date"><button class="primary" data-act="addexam">Add exam</button></div>';
+  return h;
+}
 function vCheck(m){
   var h="",tu=0,du=0;
   m.courses.forEach(function(c){c.units.forEach(function(u){tu++;if(complete(u))du++;});});
@@ -216,8 +232,8 @@ function vSetup(m){
 function render(){
   var m=sem(),sel=document.getElementById("semsel");
   sel.innerHTML=S.sems.map(function(s){return '<option value="'+s.id+'"'+(s.id===m.id?' selected':'')+'>'+esc(s.name)+'</option>';}).join("");
-  for(var i=1;i<=3;i++)document.getElementById("tab"+i).className=UI.tab===i?"primary":"off";
-  document.getElementById("app").innerHTML=UI.tab===1?vStudy(m):UI.tab===2?vCheck(m):vSetup(m);
+  for(var i=1;i<=4;i++)document.getElementById("tab"+i).className=UI.tab===i?"primary":"off";
+  document.getElementById("app").innerHTML=UI.tab===4?vDash(m):UI.tab===1?vStudy(m):UI.tab===2?vCheck(m):vSetup(m);
 }
 function val(id){var e=document.getElementById(id);return e?e.value.trim():"";}
 function findU(id){var m=sem();for(var c=0;c<m.courses.length;c++)for(var u=0;u<m.courses[c].units.length;u++)if(m.courses[c].units[u].id===id)return {c:m.courses[c],u:m.courses[c].units[u]};return null;}
@@ -232,6 +248,7 @@ function act(a,id,d,k){
   else if(a==="addunit"){t=val("in-u");var cid=val("in-uc"),C=null;m.courses.forEach(function(c){if(c.id===cid)C=c;});if(!C||!t)return;var n=0;C.units.forEach(function(u){if(u.n>n)n=u.n;});C.units.push({id:uid(),n:n+1,t:t,w:0,topics:[]});}
   else if(a==="addtopic"){t=val("in-t-"+id);var F=findU(id);if(!t||!F)return;F.u.topics.push({id:uid(),x:t,d:+d});UI.open[id]=true;}
   else if(a==="addsem"){t=val("in-sem");if(!t)return;var ns={id:uid(),name:t,start:iso(today()),exam:iso(add(today(),40)),courses:[]};S.sems.push(ns);S.active=ns.id;UI.tab=1;}
+  else if(a==="addexam"){var xd=val("in-xd"),xc=val("in-xc"),xcn="";if(!xd||!xc)return;m.courses.forEach(function(c){if(c.id===xc)xcn=c.name;});(m.exams=m.exams||[]).push({id:uid(),cid:xc,name:val("in-xn")||xcn+" exam",date:xd,prep:"Not Started"});}
   else if(a==="bkcopy"){var tb=document.getElementById("bk");if(tb){tb.select();try{document.execCommand("copy");}catch(e){}try{navigator.clipboard.writeText(tb.value);}catch(e){}}return;}
   else if(a==="bkdl"){try{var bl=new Blob([JSON.stringify(S)],{type:"application/json"}),ln=document.createElement("a");ln.href=URL.createObjectURL(bl);ln.download="mba-planner-backup-"+iso(today())+".json";document.body.appendChild(ln);ln.click();ln.remove();}catch(e){}return;}
   else if(a==="bkrestore"){try{var ob=JSON.parse(val("bk"));if(!ob||!ob.sems||!ob.sems.length)throw 0;S=ob;S.v=3;UI.msg="Backup restored.";}catch(e){UI.msg="That backup could not be read.";render();return;}}
@@ -241,6 +258,7 @@ function act(a,id,d,k){
     if(k==="reset"){try{localStorage.removeItem(KEY);}catch(e){}S=init();UI={tab:1,open:{},arm:null};}
     else if(kind==="p"){m.courses.forEach(function(c){c.units.forEach(function(u){u.topics=u.topics.filter(function(x){return x.id!==rid;});});});}
     else if(kind==="u"){m.courses.forEach(function(c){c.units=c.units.filter(function(u){return u.id!==rid;});});}
+    else if(kind==="x")m.exams=(m.exams||[]).filter(function(e){return e.id!==rid;});
     else if(kind==="c")m.courses=m.courses.filter(function(c){return c.id!==rid;});
     else if(kind==="s"){S.sems=S.sems.filter(function(s){return s.id!==rid;});S.active=S.sems[0].id;}
   }
@@ -251,6 +269,7 @@ app.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if
 app.addEventListener("change",function(e){
   var el=e.target,m=sem();
   if(el.dataset.tp){m.courses.forEach(function(c){c.units.forEach(function(u){u.topics.forEach(function(x){if(x.id===el.dataset.tp)x.d=el.checked?1:0;});});});}
+  else if(el.dataset.ex){(m.exams||[]).forEach(function(e){if(e.id===el.dataset.ex)e.prep=el.value;});}
   else if(el.dataset.cu){var F2=findU(el.dataset.cu);if(F2){var on=el.checked;F2.u.topics.forEach(function(x){x.d=on?1:0;});F2.u.f=on?1:0;}}
   else if(el.dataset.w){var F=findU(el.dataset.w);if(F)F.u.w=el.checked?1:0;}
   else if(el.id==="in-semname"){if(el.value.trim())m.name=el.value.trim();}
@@ -265,6 +284,6 @@ app.addEventListener("keydown",function(e){
 });
 app.addEventListener("toggle",function(e){var o=e.target.getAttribute&&e.target.getAttribute("data-o");if(o)UI.open[o]=e.target.open;},true);
 document.getElementById("semsel").addEventListener("change",function(){S.active=this.value;UI.arm=null;save();render();});
-for(var q=1;q<=3;q++){(function(n){document.getElementById("tab"+n).onclick=function(){UI.tab=n;UI.arm=null;render();};})(q);}
+for(var q=1;q<=4;q++){(function(n){document.getElementById("tab"+n).onclick=function(){UI.tab=n;UI.arm=null;render();};})(q);}
 render();
 </script></body></html>
